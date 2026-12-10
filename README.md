@@ -511,38 +511,4 @@ java -jar plantuml.jar -tsvg -o docs/uml docs/uml/*.puml
 | Speech translation / read aloud | Chrome/Edge side panel, PHP page, Python GUI, mobile app |
 | UML class + deployment | `docs/uml/` (SVG rendered) |
 | README, tests, API docs | This file, `backend/src/test/`, `docs/` |
-| 5-minute demo | [`docs/demo-script.md`](docs/demo-script.md) |
-| Optional blog post | [`docs/blog-post.md`](docs/blog-post.md) |
-| Optional extensions | Side-panel dictation/read-aloud, embedded Tomcat, offline fallback, rate limiting |
 
-## Demo video
-
-A 5-minute demo storyboard with exact commands and talk track is provided in
-[`docs/demo-script.md`](docs/demo-script.md). It is designed to be recorded in one take:
-
-1. Start the service and show `/health`.
-2. Show the `401` challenge and the authenticated cURL call.
-3. Demo the Chrome/Edge extension context menu, side panel, read-aloud and dictation.
-4. Show the PHP, Python and React Native clients.
-5. Walk through the UML, security module and test results.
-
-The repository itself does not contain a recorded video file (recordings are environment-specific). Follow the
-script and record with OBS, QuickTime or Windows Game Bar.
-
-## Git and GitHub
-
-A local Git repository with a logical commit history is initialized. To publish it:
-
-```bash
-git remote add origin https://github.com/<your-account>/darija-translator.git
-git branch -M main
-git push -u origin main
-```
-
-Before pushing, check that `.env`, API keys and generated build output are not staged (`.gitignore` covers them). The
-GitHub CLI is not required; create the empty repository in the GitHub UI first.
-
-## License
-
-MIT — see [LICENSE](LICENSE). The project is a teaching/demo implementation; review the security notes before using it
-in production.
