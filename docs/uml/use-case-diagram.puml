@@ -1,0 +1,48 @@
+@startuml use-case-diagram
+title Darija Translator — use case diagram
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+left to right direction
+
+actor "End user" as User
+actor "Administrator" as Admin
+
+rectangle "Darija Translator platform" {
+  usecase "Translate selected text\nfrom the context menu" as UC1
+  usecase "Translate typed text\nin the side panel" as UC2
+  usecase "Translate from the\nPHP web client" as UC3
+  usecase "Translate from the\nPython desktop/CLI client" as UC4
+  usecase "Translate from the\nReact Native mobile app" as UC5
+  usecase "Listen to the Darija result\n(read aloud)" as UC6
+  usecase "Dictate source text\n(speech recognition)" as UC7
+  usecase "Check service health\nand provider" as UC8
+  usecase "Configure API URL\nand credentials" as UC9
+  usecase "Authenticate with\nHTTP Basic (JASPIC)" as UC10
+  usecase "Select LLM provider\nGemini / local / offline" as UC11
+  usecase "Manage users\n(DARIJA_USERS)" as UC12
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+Admin --> UC9
+Admin --> UC11
+Admin --> UC12
+
+UC1 ..> UC10 : <<include>>
+UC2 ..> UC10 : <<include>>
+UC3 ..> UC10 : <<include>>
+UC4 ..> UC10 : <<include>>
+UC5 ..> UC10 : <<include>>
+UC1 ..> UC2 : <<extend>>\npanel pre-filled
+UC2 ..> UC6 : <<extend>>
+UC2 ..> UC7 : <<extend>>
+
+@enduml

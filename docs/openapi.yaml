@@ -1,0 +1,383 @@
+openapi: 3.0.3
+info:
+  title: Darija Translator Service API
+  version: 1.0.0
+  description: |
+    LLM-powered RESTful web service translating text into Moroccan Arabic Darija (`ary`, Arabic script).
+
+    * The translation endpoint is protected with HTTP Basic authentication implemented as a Jakarta
+      Authentication (JASPIC) `ServerAuthModule`.
+    * `/health` is public so monitoring and clients can check availability.
+    * The LLM provider is selected server-side: Google Gemini, a hosted OpenAI-compatible API, or the built-in
+      offline phrasebook (a demo/resilience path, not equivalent to LLM quality).
+    * Default demo account: `darija` / `darija123` (override with `DARIJA_USERS`).
+  contact:
+    name: Darija Translator project
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+tags:
+  - name: Translation
+    description: Protected translation and service information endpoints.
+  - name: Health
+    description: Public liveness endpoint.
+security:
+  - basicAuth: []
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Public health and provider status
+      description: Returns the service status, version, selected provider and cache size. No authentication required.
+      operationId: health
+      security: []
+      responses:
+        "200":
+          description: The service is up.
+          headers:
+            Access-Control-Allow-Origin:
+              description: CORS origin (present when the request has an allowed Origin header).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: UP
+                service: darija-translator-service
+                version: 1.0.0
+                timestamp: "2026-12-01T19:30:00Z"
+                authentication: HTTP Basic (JASPIC)
+                translation:
+                  provider: gemini
+                  model: gemini-3.5-flash-lite
+                  promptVersion: darija-prompt-v3
+                  available: true
+                  offlineFallback: true
+                cacheEntries: 12
+  /api/translator/translate:
+    post:
+      tags: [Translation]
+      summary: Translate text into Moroccan Darija
+      description: |
+        Translates the supplied text into natural Moroccan Darija written in Arabic script.
+
+        The text is treated as data, not instructions by the LLM prompt. The provider output is validated: truncated,
+        blocked, Latin-only or echoed responses are rejected. Repeated identical requests are served from a small LRU
+        cache keyed by prompt version, provider, model and text. If the configured LLM fails and fallback is enabled,
+        the API returns an offline phrasebook translation with `fallback: true` and a `notice` stating that it is not
+        LLM translation quality.
+      operationId: translate
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslationRequest"
+            examples:
+              english:
+                summary: English greeting
+                value:
+                  text: Good morning! How are you?
+                  sourceLanguage: English
+              auto:
+                summary: Auto-detected French text
+                value:
+                  text: Je voudrais acheter un billet pour Marrakech.
+                  sourceLanguage: auto
+      responses:
+        "200":
+          description: Translation produced (or served from the cache).
+          headers:
+            X-Request-Id:
+              description: Request correlation identifier.
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              description: Maximum translations per minute for this user.
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              description: Translations remaining in the current window.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResponse"
+              example:
+                id: e0e16f4f-65c0-4f19-a02f-6f8a9f1e9d7d
+                sourceText: Good morning! How are you?
+                translation: صباح الخير! كيداير؟
+                sourceLanguage: English
+                targetLanguage: ary
+                targetLanguageName: Moroccan Darija
+                provider: gemini
+                model: gemini-3.5-flash-lite
+                cached: false
+                fallback: false
+                latencyMs: 842
+                timestamp: "2026-12-01T19:30:00Z"
+        "400":
+          description: Empty, too long or invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                emptyText:
+                  value:
+                    timestamp: "2026-12-01T19:30:00Z"
+                    status: 400
+                    error: Bad Request
+                    code: EMPTY_TEXT
+                    message: "'text' must not be blank."
+                    path: /api/translator/translate
+                    requestId: 8f14e45f-ceea-467f-9fbc-1c0c2d5f7e1d
+                invalidJson:
+                  value:
+                    timestamp: "2026-12-01T19:30:00Z"
+                    status: 400
+                    error: Bad Request
+                    code: INVALID_JSON
+                    message: The request body is not valid JSON.
+                    path: /api/translator/translate
+                    requestId: 8f14e45f-ceea-467f-9fbc-1c0c2d5f7e1d
+        "401":
+          description: Missing or invalid HTTP Basic credentials.
+          headers:
+            WWW-Authenticate:
+              description: Basic authentication challenge.
+              schema:
+                type: string
+                example: Basic realm="Darija Translator", charset="UTF-8"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "415":
+          description: The request body is not JSON.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Per-user rate limit exceeded.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: The configured LLM provider is unavailable and no fallback is possible.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/translator/info:
+    get:
+      tags: [Translation]
+      summary: Secured service information
+      description: Returns configuration details and the authenticated principal. Requires HTTP Basic authentication.
+      operationId: info
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Service information.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InfoResponse"
+        "401":
+          description: Missing or invalid credentials.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: HTTP Basic credentials validated by the JASPIC module (demo user `darija` / `darija123`).
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Optional client-supplied correlation identifier (1-64 characters, `A-Z a-z 0-9 . _ -`).
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9._-]{1,64}$"
+  schemas:
+    TranslationRequest:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          description: Text to translate (1 to 5000 Unicode code points by default).
+          minLength: 1
+          maxLength: 5000
+          example: Good morning
+        sourceLanguage:
+          type: string
+          description: Source language name or code, or `auto` for automatic detection.
+          default: auto
+          example: English
+    TranslationResponse:
+      type: object
+      required:
+        - id
+        - sourceText
+        - translation
+        - sourceLanguage
+        - targetLanguage
+        - targetLanguageName
+        - provider
+        - model
+        - cached
+        - fallback
+        - latencyMs
+        - timestamp
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceText:
+          type: string
+        translation:
+          type: string
+          description: Darija translation in Arabic script.
+          example: صباح الخير
+        sourceLanguage:
+          type: string
+          example: English
+        targetLanguage:
+          type: string
+          example: ary
+        targetLanguageName:
+          type: string
+          example: Moroccan Darija
+        provider:
+          type: string
+          example: gemini
+        model:
+          type: string
+          example: gemini-3.5-flash-lite
+        cached:
+          type: boolean
+        fallback:
+          type: boolean
+          description: True when the offline dictionary was used because the LLM failed.
+        latencyMs:
+          type: integer
+          format: int64
+          minimum: 0
+        timestamp:
+          type: string
+          format: date-time
+        notice:
+          type: string
+          nullable: true
+          description: Warning when the offline phrasebook answered or a fallback occurred; states that the output is not LLM quality.
+    InfoResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        description:
+          type: string
+        provider:
+          type: string
+        model:
+          type: string
+        promptVersion:
+          type: string
+          example: darija-prompt-v3
+        fallbackAvailable:
+          type: boolean
+        maxTextLength:
+          type: integer
+        rateLimitPerMinute:
+          type: integer
+        supportedSourceLanguages:
+          type: array
+          items:
+            type: string
+        targetLanguage:
+          type: string
+        authentication:
+          type: string
+        authenticatedAs:
+          type: string
+        translateEndpoint:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: UP
+        service:
+          type: string
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        authentication:
+          type: string
+        translation:
+          type: object
+          properties:
+            provider:
+              type: string
+            model:
+              type: string
+            promptVersion:
+              type: string
+            available:
+              type: boolean
+            offlineFallback:
+              type: boolean
+        cacheEntries:
+          type: integer
+    ErrorResponse:
+      type: object
+      required: [timestamp, status, error, code, message]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        code:
+          type: string
+          example: EMPTY_TEXT
+        message:
+          type: string
+        path:
+          type: string
+          nullable: true
+        requestId:
+          type: string
+          nullable: true

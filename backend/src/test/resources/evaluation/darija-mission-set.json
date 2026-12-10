@@ -1,0 +1,640 @@
+{
+  "description": "Mission evaluation set: 40 everyday sentences covering the ten requested categories. References are natural Moroccan Darija, not dictionary substitutions; a translation may be worded differently and still correct.",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "id": "conv-001",
+      "category": "conversation",
+      "english": "Hello, how are you?",
+      "darija": [
+        "سلام، كيداير؟"
+      ],
+      "meaning": "Friendly everyday greeting between acquaintances.",
+      "keyConcepts": [
+        "سلام",
+        "كيداير"
+      ],
+      "vocab": [
+        "سلام",
+        "لاباس"
+      ]
+    },
+    {
+      "id": "conv-002",
+      "category": "conversation",
+      "english": "Good morning! Did you sleep well?",
+      "darija": [
+        "صباح الخير! واش نعستي مزيان؟"
+      ],
+      "meaning": "Morning greeting plus a caring question about sleep.",
+      "keyConcepts": [
+        "صباح الخير",
+        "نعستي"
+      ]
+    },
+    {
+      "id": "conv-003",
+      "category": "conversation",
+      "english": "Thank you very much, my friend.",
+      "darija": [
+        "شكراً بزاف آ صاحبي."
+      ],
+      "meaning": "Warm thanks to a male friend.",
+      "keyConcepts": [
+        "شكرا",
+        "بزاف",
+        "صاحبي"
+      ]
+    },
+    {
+      "id": "conv-004",
+      "category": "conversation",
+      "english": "I'm fine, thanks. And you?",
+      "darija": [
+        "أنا مزيان، الحمد لله. ونتا؟"
+      ],
+      "meaning": "Returning the greeting politely.",
+      "keyConcepts": [
+        "مزيان",
+        "ونتا"
+      ],
+      "vocab": [
+        "مزيان",
+        "شكرا",
+        "نتا"
+      ]
+    },
+    {
+      "id": "conv-005",
+      "category": "conversation",
+      "english": "See you tomorrow, take care!",
+      "darija": [
+        "نشوفك غدا، تهلا فراسك!"
+      ],
+      "meaning": "Farewell for the day with a caring wish.",
+      "keyConcepts": [
+        "غدا",
+        "تهلا"
+      ]
+    },
+    {
+      "id": "conv-006",
+      "category": "conversation",
+      "english": "What's new with you?",
+      "darija": [
+        "شنو الجديد عندك؟"
+      ],
+      "meaning": "Casual way to ask someone for their news.",
+      "keyConcepts": [
+        "الجديد",
+        "عندك"
+      ],
+      "vocab": [
+        "شنو",
+        "جديد"
+      ]
+    },
+    {
+      "id": "question-001",
+      "category": "question",
+      "english": "Where is the train station?",
+      "darija": [
+        "فين كاينة محطة القطار؟"
+      ],
+      "meaning": "Asking for the location of the station.",
+      "keyConcepts": [
+        "فين",
+        "محطة القطار"
+      ]
+    },
+    {
+      "id": "question-002",
+      "category": "question",
+      "english": "How much does this cost?",
+      "darija": [
+        "بشحال هادشي؟"
+      ],
+      "meaning": "Asking the price of an item.",
+      "keyConcepts": [
+        "بشحال"
+      ],
+      "vocab": [
+        "شحال",
+        "هادشي"
+      ]
+    },
+    {
+      "id": "question-003",
+      "category": "question",
+      "english": "Do you speak English?",
+      "darija": [
+        "واش كتهضر بالإنجليزية؟"
+      ],
+      "meaning": "Checking whether the other person speaks English.",
+      "keyConcepts": [
+        "كتهضر",
+        "الإنجليزية"
+      ]
+    },
+    {
+      "id": "question-004",
+      "category": "question",
+      "english": "What time does the shop open?",
+      "darija": [
+        "فوقتاش كيتحل الحانوت؟"
+      ],
+      "meaning": "Asking about the opening hours.",
+      "keyConcepts": [
+        "فوقتاش",
+        "الحانوت"
+      ],
+      "vocab": [
+        "فوقتاش",
+        "فاش",
+        "الحانوت"
+      ]
+    },
+    {
+      "id": "question-005",
+      "category": "question",
+      "english": "Why are you late?",
+      "darija": [
+        "علاش تأخرتي؟"
+      ],
+      "meaning": "Asking the reason for a delay.",
+      "keyConcepts": [
+        "علاش",
+        "تأخرتي"
+      ],
+      "vocab": [
+        "علاش",
+        "معطل",
+        "تأخر"
+      ]
+    },
+    {
+      "id": "request-001",
+      "category": "request",
+      "english": "Can I have a glass of water, please?",
+      "darija": [
+        "واش ممكن تعطيني كاس ديال الما، عافاك؟"
+      ],
+      "meaning": "Polite request for water.",
+      "keyConcepts": [
+        "ممكن",
+        "كاس",
+        "الما",
+        "عافاك"
+      ]
+    },
+    {
+      "id": "request-002",
+      "category": "request",
+      "english": "Could you help me, please?",
+      "darija": [
+        "واش ممكن تعاوني، عافاك؟"
+      ],
+      "meaning": "Polite request for help.",
+      "keyConcepts": [
+        "تعاوني",
+        "عافاك"
+      ]
+    },
+    {
+      "id": "request-003",
+      "category": "request",
+      "english": "Please speak more slowly.",
+      "darija": [
+        "عافاك هضر بشوية."
+      ],
+      "meaning": "Asking someone to slow down.",
+      "keyConcepts": [
+        "هضر",
+        "بشوية"
+      ]
+    },
+    {
+      "id": "request-004",
+      "category": "request",
+      "english": "Can you repeat that, please?",
+      "darija": [
+        "واش ممكن تعاودها، عافاك؟"
+      ],
+      "meaning": "Asking for a repetition.",
+      "keyConcepts": [
+        "تعاودها",
+        "عافاك"
+      ],
+      "vocab": [
+        "تعاود",
+        "داكشي",
+        "عافاك"
+      ]
+    },
+    {
+      "id": "travel-001",
+      "category": "travel",
+      "english": "I would like to buy a ticket to Marrakech.",
+      "darija": [
+        "بغيت نشري تذكرة لمراكش."
+      ],
+      "meaning": "Buying a ticket for a destination.",
+      "keyConcepts": [
+        "بغيت",
+        "تذكرة",
+        "مراكش"
+      ]
+    },
+    {
+      "id": "travel-002",
+      "category": "travel",
+      "english": "How do I get to the airport?",
+      "darija": [
+        "كيفاش نوصل للمطار؟"
+      ],
+      "meaning": "Asking for directions to the airport.",
+      "keyConcepts": [
+        "كيفاش",
+        "المطار"
+      ],
+      "vocab": [
+        "كيفاش",
+        "المطار"
+      ]
+    },
+    {
+      "id": "travel-003",
+      "category": "travel",
+      "english": "Is this seat free?",
+      "darija": [
+        "واش هاد البلاصة خاوية؟"
+      ],
+      "meaning": "Asking whether a seat is available.",
+      "keyConcepts": [
+        "البلاصة",
+        "خاوية"
+      ]
+    },
+    {
+      "id": "travel-004",
+      "category": "travel",
+      "english": "I need a taxi to the hotel.",
+      "darija": [
+        "بغيت طاكسي للوتيل."
+      ],
+      "meaning": "Requesting a taxi ride to a hotel.",
+      "keyConcepts": [
+        "طاكسي",
+        "لوتيل"
+      ],
+      "vocab": [
+        "طاكسي",
+        "الفندق",
+        "الوتيل"
+      ]
+    },
+    {
+      "id": "shop-001",
+      "category": "shopping",
+      "english": "How much is this shirt?",
+      "darija": [
+        "بشحال هاد القميجة؟"
+      ],
+      "meaning": "Asking the price of a shirt.",
+      "keyConcepts": [
+        "بشحال",
+        "القميجة"
+      ]
+    },
+    {
+      "id": "shop-002",
+      "category": "shopping",
+      "english": "Do you have this in a larger size?",
+      "darija": [
+        "واش عندك هادي بمقاس كبير؟"
+      ],
+      "meaning": "Asking for another size.",
+      "keyConcepts": [
+        "عندك",
+        "مقاس"
+      ],
+      "vocab": [
+        "هادشي",
+        "القياس",
+        "كبر",
+        "مقاس"
+      ]
+    },
+    {
+      "id": "shop-003",
+      "category": "restaurant",
+      "english": "Can I see the menu, please?",
+      "darija": [
+        "واش ممكن نشوف المينو، عافاك؟"
+      ],
+      "meaning": "Requesting the menu.",
+      "keyConcepts": [
+        "المينو",
+        "عافاك"
+      ],
+      "vocab": [
+        "المنيو",
+        "المينو",
+        "عافاك"
+      ]
+    },
+    {
+      "id": "shop-004",
+      "category": "restaurant",
+      "english": "I'd like the bill, please.",
+      "darija": [
+        "بغيت الحساب، عافاك."
+      ],
+      "meaning": "Asking for the bill.",
+      "keyConcepts": [
+        "الحساب",
+        "عافاك"
+      ],
+      "vocab": [
+        "الحساب",
+        "عافاك"
+      ]
+    },
+    {
+      "id": "pro-001",
+      "category": "professional",
+      "english": "I am writing to confirm our meeting on Monday.",
+      "darija": [
+        "كنكتب ليك باش نأكد على الاجتماع ديال الاثنين."
+      ],
+      "meaning": "Formal confirmation of a meeting.",
+      "keyConcepts": [
+        "نأكد",
+        "الاجتماع",
+        "الاثنين"
+      ]
+    },
+    {
+      "id": "pro-002",
+      "category": "professional",
+      "english": "Please find the report attached to this email.",
+      "darija": [
+        "راه التقرير مرفق مع هاد الإيميل."
+      ],
+      "meaning": "Pointing to an email attachment.",
+      "keyConcepts": [
+        "التقرير",
+        "مرفق",
+        "الإيميل"
+      ]
+    },
+    {
+      "id": "pro-003",
+      "category": "professional",
+      "english": "Thank you for your quick response.",
+      "darija": [
+        "شكراً على الرد السريع ديالك."
+      ],
+      "meaning": "Professional thanks for a fast reply.",
+      "keyConcepts": [
+        "شكرا",
+        "الرد",
+        "السريع"
+      ]
+    },
+    {
+      "id": "pro-004",
+      "category": "professional",
+      "english": "We will send the invoice tomorrow.",
+      "darija": [
+        "غادي نصيفطو الفاكتورة غدا."
+      ],
+      "meaning": "Promise to send an invoice.",
+      "keyConcepts": [
+        "نصيفطو",
+        "الفاكتورة",
+        "غدا"
+      ]
+    },
+    {
+      "id": "complex-001",
+      "category": "complex",
+      "english": "Although it was raining, we decided to go to the beach anyway.",
+      "darija": [
+        "بالرغم من أن الشتا كانت كتصب، قررنا نمشيو للبحر على أي حال."
+      ],
+      "meaning": "Concession: bad weather did not change the plan.",
+      "keyConcepts": [
+        "الشتا",
+        "قررنا",
+        "البحر"
+      ],
+      "vocab": [
+        "الشتا",
+        "قررنا",
+        "البحر"
+      ]
+    },
+    {
+      "id": "complex-002",
+      "category": "complex",
+      "english": "If you finish your work early, we can go to the cinema together.",
+      "darija": [
+        "إلا ساليتي الخدمة ديالك بكري، نقدرو نمشيو للسينما بجوج."
+      ],
+      "meaning": "Conditional plan depending on finishing work.",
+      "keyConcepts": [
+        "إلا",
+        "الخدمة",
+        "السينما"
+      ],
+      "vocab": [
+        "خدمتك",
+        "الخدمة",
+        "السينما",
+        "بجوج"
+      ]
+    },
+    {
+      "id": "complex-003",
+      "category": "complex",
+      "english": "The book that I bought last week was very interesting.",
+      "darija": [
+        "الكتاب اللي شريت الأسبوع اللي فات كان مثير للاهتمام بزاف."
+      ],
+      "meaning": "Relative clause about a past purchase.",
+      "keyConcepts": [
+        "الكتاب",
+        "شريت",
+        "مثير"
+      ],
+      "vocab": [
+        "الكتاب",
+        "شريت",
+        "زوين",
+        "مثير"
+      ]
+    },
+    {
+      "id": "idiom-001",
+      "category": "idiom",
+      "english": "Break a leg!",
+      "darija": [
+        "الله يعاون!"
+      ],
+      "meaning": "Wishing someone good luck before a performance.",
+      "keyConcepts": [
+        "الله",
+        "يعاون"
+      ]
+    },
+    {
+      "id": "idiom-002",
+      "category": "idiom",
+      "english": "It's a piece of cake.",
+      "darija": [
+        "هادشي ساهل ماهل."
+      ],
+      "meaning": "Something is very easy.",
+      "keyConcepts": [
+        "ساهل"
+      ]
+    },
+    {
+      "id": "idiom-003",
+      "category": "idiom",
+      "english": "I'm feeling under the weather today.",
+      "darija": [
+        "حاسس براسي خايب اليوم."
+      ],
+      "meaning": "Feeling slightly ill.",
+      "keyConcepts": [
+        "حاسس",
+        "خايب",
+        "اليوم"
+      ],
+      "vocab": [
+        "حاسس",
+        "حاس",
+        "راسي",
+        "ماشي"
+      ]
+    },
+    {
+      "id": "idiom-004",
+      "category": "idiom",
+      "english": "Let's call it a day.",
+      "darija": [
+        "خلينا نساليو هنا."
+      ],
+      "meaning": "Agreeing to stop working for today.",
+      "keyConcepts": [
+        "خلينا",
+        "نساليو"
+      ],
+      "vocab": [
+        "بركة",
+        "النهار"
+      ]
+    },
+    {
+      "id": "neg-001",
+      "category": "negative",
+      "english": "I don't understand what you mean.",
+      "darija": [
+        "ما فهمتش شنو كتعني."
+      ],
+      "meaning": "Expressing lack of understanding.",
+      "keyConcepts": [
+        "ما فهمتش",
+        "كتعني"
+      ],
+      "vocab": [
+        "فهمتش",
+        "كتقصد",
+        "تقصد",
+        "كتعني"
+      ]
+    },
+    {
+      "id": "neg-002",
+      "category": "negative",
+      "english": "I don't have time today.",
+      "darija": [
+        "ما عنديش الوقت اليوم."
+      ],
+      "meaning": "Refusing because of a lack of time.",
+      "keyConcepts": [
+        "ما عنديش",
+        "الوقت"
+      ]
+    },
+    {
+      "id": "neg-003",
+      "category": "negative",
+      "english": "She never eats breakfast.",
+      "darija": [
+        "عمرها ما كتفطر."
+      ],
+      "meaning": "A habit that never happens.",
+      "keyConcepts": [
+        "عمرها",
+        "كتفطر"
+      ]
+    },
+    {
+      "id": "gram-001",
+      "category": "grammar",
+      "english": "I am going to visit my grandmother tomorrow.",
+      "darija": [
+        "غادي نزور جدتي غدا."
+      ],
+      "meaning": "Future intention with a possessive noun.",
+      "keyConcepts": [
+        "غادي",
+        "نزور",
+        "جدتي"
+      ]
+    },
+    {
+      "id": "gram-002",
+      "category": "grammar",
+      "english": "They were playing football in the street.",
+      "darija": [
+        "كانو كيلعبو الكورة فالزنقة."
+      ],
+      "meaning": "Past progressive action.",
+      "keyConcepts": [
+        "كانو",
+        "كيلعبو",
+        "الزنقة"
+      ],
+      "vocab": [
+        "كانو",
+        "كيلعبو",
+        "الكورة",
+        "الزنقة"
+      ]
+    },
+    {
+      "id": "gram-003",
+      "category": "grammar",
+      "english": "We have already eaten.",
+      "darija": [
+        "حنا كالين من قبل."
+      ],
+      "meaning": "Completed action before now.",
+      "keyConcepts": [
+        "كالين",
+        "من قبل"
+      ],
+      "vocab": [
+        "كلينا",
+        "كالين",
+        "تغدينا",
+        "قبل",
+        "كالن"
+      ]
+    }
+  ]
+}

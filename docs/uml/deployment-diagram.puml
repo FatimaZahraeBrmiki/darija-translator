@@ -1,0 +1,89 @@
+@startuml deployment-diagram
+title Darija Translator — deployment diagram
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam node {
+  BackgroundColor #F4F6FF
+  BorderColor #7C6CFF
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #22C3A6
+}
+skinparam database {
+  BackgroundColor #FFF8E8
+  BorderColor #D9A300
+}
+
+node "User workstation" as Workstation {
+  node "Chrome browser" as Browser {
+    component "Darija Translator\nManifest V3 extension" as Ext
+    component "Side panel\n(HTML/CSS/JS)" as Panel
+  }
+  node "PHP 8 runtime" as PhpHost {
+    component "PHP web client\n(index.php + cURL)" as Php
+  }
+  node "Python 3 runtime" as PyHost {
+    component "Tkinter GUI\n+ CLI client" as Py
+  }
+  node "Web browser\n(PHP client UI)" as WebUi
+}
+
+node "Mobile device" as Phone {
+  component "React Native / Expo app\n(Android · iOS)" as Rn
+}
+
+cloud "HTTPS / HTTP + Basic auth" as Net
+
+node "Application server" as Server {
+  node "JVM 17+ · embedded Tomcat 10.1" as Jvm {
+    component "JASPIC\nBasicJaspicAuthModule" as Jaspic
+    component "Jersey 3.1\n/api/translator/*" as Jersey
+    component "Servlets\n/ and /health" as Static
+    component "TranslationOrchestrator" as Orchestrator
+    database "In-memory LRU\nTranslationCache" as Cache
+  }
+  component "Static demo page\n(index.html)" as Demo
+}
+
+node "LLM providers" as Llm {
+  component "Google Gemini\nGenerative Language API" as Gemini
+  component "Hosted OpenAI-compatible API\n(Groq · OpenRouter · ...)" as Local
+  component "Offline phrasebook\n(demo/fallback, clearly marked)" as Offline
+}
+
+Browser --> Net
+PhpHost --> Net
+PyHost --> Net
+Phone --> Net
+WebUi --> Php : HTTP :8000
+Net --> Jaspic : request
+Jaspic --> Jersey : authenticated request
+Jaspic --> Static : public assets
+Jersey --> Orchestrator
+Orchestrator --> Cache : get / put
+Orchestrator --> Gemini : HTTPS + API key
+Orchestrator --> Local : HTTPS + API key
+Orchestrator --> Offline : fallback
+Static --> Demo
+Ext --> Panel
+Php --> WebUi : renders
+Py --> Server : Python urllib
+Rn --> Server : fetch
+
+note right of Jaspic
+  Dynamic registration with Tomcat's
+  AuthConfigFactory; security constraint
+  on /api/*, role "user".
+end note
+
+note bottom of Orchestrator
+  Provider auto-selection:
+  GEMINI_API_KEY -> gemini
+  TRANSLATOR_PROVIDER=openai -> hosted compatible API
+  otherwise -> offline phrasebook (demo only)
+end note
+
+@enduml

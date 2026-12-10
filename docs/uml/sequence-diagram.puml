@@ -1,0 +1,50 @@
+@startuml sequence-diagram
+title Darija Translator — authenticated side-panel translation
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor "User" as User
+participant "Chrome extension\n(service worker + side panel)" as Ext
+participant "Tomcat\nSecurityConstraint + JASPIC" as Tomcat
+participant "Jersey\nTranslatorResource" as Api
+participant "TranslationOrchestrator" as Orchestrator
+participant "TranslationCache" as Cache
+participant "Gemini / hosted API /\noffline phrasebook" as Llm
+
+User -> Ext : Select text + context menu\n"Translate into Darija"
+Ext -> Ext : Copy selection, open side panel,\npre-fill and auto-translate
+Ext -> Tomcat : POST /api/translator/translate\n(no Authorization)
+Tomcat --> Ext : 401 Unauthorized\nWWW-Authenticate: Basic realm="Darija Translator"
+Ext -> Ext : Read credentials from\nchrome.storage.local
+Ext -> Tomcat : POST + Authorization: Basic ...\n{"text":"Good morning","sourceLanguage":"English"}
+Tomcat -> Tomcat : validateRequest(messageInfo, subject)
+alt invalid credentials
+  Tomcat --> Ext : 401 + CORS headers + JSON error
+else valid credentials
+  Tomcat -> Tomcat : CallerPrincipalCallback + GroupPrincipalCallback\nrole "user"
+  Tomcat -> Api : authorized request
+  Api -> Orchestrator : translate(request)
+  Orchestrator -> Cache : get(cacheKey)
+  alt cache hit
+    Cache --> Orchestrator : TranslationResult
+  else cache miss
+    Orchestrator -> Llm : prompt (system + source text)
+    Llm --> Orchestrator : Darija text
+    Orchestrator -> Cache : put(cacheKey, result)
+  end
+  Orchestrator --> Api : TranslationResponse
+  Api --> Tomcat : 200 application/json
+  Tomcat --> Ext : 200 + X-Request-Id + rate-limit headers
+  Ext -> Ext : Render RTL result,\nauto-copy, offer read-aloud
+end
+Ext --> User : Darija translation
+
+note over Tomcat
+  OPTIONS preflight is allowed without
+  credentials and answered with CORS
+  headers by the Jersey filters.
+end note
+
+@enduml

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darija Translator · Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="logo" aria-hidden="true">د</div>
+      <div>
+        <h1>Darija Translator settings</h1>
+        <p>Connection to the LLM-powered REST API and side-panel behaviour.</p>
+      </div>
+    </header>
+
+    <form id="settingsForm" class="card">
+      <h2>API connection</h2>
+      <p class="muted">
+        Start the Java service first (<code>java -jar backend/target/darija-translator-service-1.0.0-all.jar</code>).
+        The default demo account is <code>darija</code> / <code>darija123</code>.
+      </p>
+
+      <div class="field">
+        <label for="baseUrl">Service base URL</label>
+        <input id="baseUrl" type="url" placeholder="http://localhost:8080" required>
+        <span class="help">Only the scheme, host and port are used; the API paths are added automatically.</span>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="testBtn" type="button" class="secondary">Test connection</button>
+        <button id="saveBtn" type="submit" class="primary">Save settings</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <form id="behaviourForm" class="card">
+      <h2>Side panel behaviour</h2>
+      <label class="check">
+        <input id="autoTranslate" type="checkbox">
+        <span>
+          <strong>Translate automatically</strong>
+          <small>When text is sent from the context menu or the keyboard shortcut.</small>
+        </span>
+      </label>
+      <label class="check">
+        <input id="autoCopy" type="checkbox">
+        <span>
+          <strong>Copy automatically</strong>
+          <small>Copy the selected text to the clipboard and the Darija result after translation.</small>
+        </span>
+      </label>
+      <div class="actions">
+        <button id="saveBehaviourBtn" type="submit" class="primary">Save behaviour</button>
+      </div>
+      <div id="behaviourStatus" class="status" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <section class="card">
+      <h2>How to use</h2>
+      <ol class="steps">
+        <li>Select text on any web page.</li>
+        <li>Right-click and choose <strong>Translate "…" into Darija</strong>, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>.</li>
+        <li>The side panel opens, copies the selection and translates it.</li>
+        <li>Use the speaker button to hear the Darija result, or the microphone to dictate.</li>
+      </ol>
+      <p class="muted">
+        If you use a remote or LAN server, Chrome or Edge asks for permission to access that host the first time you
+        save it.
+        Prefer HTTPS in production: HTTP Basic credentials are only encoded, not encrypted.
+      </p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

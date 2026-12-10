@@ -1,0 +1,142 @@
+@startuml class-diagram
+title Darija Translator — class diagram
+
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+
+package "ma.darija.translator" {
+  class DarijaServer {
+    - port : int
+    + start(config, port) : DarijaServer
+    + close() : void
+    + await() : void
+  }
+
+  class AppServices {
+    + config() : AppConfig
+    + credentials() : CredentialStore
+    + orchestrator() : TranslationOrchestrator
+    + rateLimiter() : RateLimiter
+  }
+
+  class AppConfig <<record>>
+  class CredentialStore
+  class AuthUser <<record>>
+  class BasicJaspicAuthModule
+  class BasicAuthParser
+
+  package "api" {
+    class TranslatorResource {
+      + translate(request) : TranslationResponse
+      + info(context) : InfoResponse
+    }
+    class TranslatorApplication
+    class HealthServlet
+    class HomeServlet
+    class TranslationRequest <<record>>
+    class TranslationResponse <<record>>
+    class InfoResponse <<record>>
+    class ErrorResponse <<record>>
+    class ApiException
+    class RequestLoggingFilter
+    class RateLimitFilter
+    class CorsRequestFilter
+    class CorsResponseFilter
+  }
+
+  package "service" {
+    interface TranslationService {
+      + translate(command) : TranslationResult
+      + providerName() : String
+      + modelName() : String
+      + isAvailable() : boolean
+    }
+    class TranslationOrchestrator
+    class TranslationCache
+    class TranslationPrompt {
+      + VERSION : String
+      + SYSTEM : String
+      + userPrompt(text) : String
+      + qualityProblem(text, source) : String
+    }
+    class GeminiTranslationService
+    class OpenAiCompatibleTranslationService
+    class OfflineTranslationService
+    class TranslationCommand <<record>>
+    class TranslationResult <<record>>
+    class TranslationException
+  }
+
+  package "http" {
+    class CorsPolicy
+    class RateLimiter
+  }
+}
+
+package "Clients" {
+  class ChromeExtension
+  class PhpDarijaClient
+  class PythonDarijaClient
+  class ReactNativeApi
+}
+
+DarijaServer *-- AppServices
+DarijaServer ..> BasicJaspicAuthModule : registers
+DarijaServer ..> TranslatorApplication : deploys
+DarijaServer ..> HealthServlet
+DarijaServer ..> HomeServlet
+
+AppServices *-- AppConfig
+AppServices *-- CredentialStore
+AppServices *-- TranslationOrchestrator
+AppServices *-- TranslationCache
+AppServices *-- RateLimiter
+AppServices *-- CorsPolicy
+AppServices *-- TranslationService
+
+TranslatorResource --> AppServices
+TranslatorResource ..> TranslationOrchestrator : uses
+TranslatorResource ..> TranslationRequest
+TranslatorResource ..> TranslationResponse
+TranslatorResource ..> InfoResponse
+TranslatorApplication ..> TranslatorResource : registers
+TranslatorApplication ..> ApiException
+TranslatorApplication ..> RequestLoggingFilter
+TranslatorApplication ..> RateLimitFilter
+TranslatorApplication ..> CorsRequestFilter
+TranslatorApplication ..> CorsResponseFilter
+
+BasicJaspicAuthModule ..|> ServerAuthModule
+BasicJaspicAuthModule --> CredentialStore
+BasicJaspicAuthModule ..> BasicAuthParser
+BasicJaspicAuthModule ..> CorsPolicy
+CredentialStore --> AuthUser
+
+TranslationOrchestrator --> TranslationService
+TranslationOrchestrator --> TranslationCache
+TranslationOrchestrator ..> TranslationCommand
+TranslationOrchestrator ..> TranslationResult
+TranslationOrchestrator ..> TranslationException
+TranslationOrchestrator ..> TranslationPrompt : validates output
+
+TranslationService <|.. GeminiTranslationService
+GeminiTranslationService ..> TranslationPrompt
+OpenAiCompatibleTranslationService ..> TranslationPrompt
+OfflineTranslationService ..> TranslationPrompt
+TranslationService <|.. OpenAiCompatibleTranslationService
+TranslationService <|.. OfflineTranslationService
+
+RateLimitFilter --> RateLimiter
+CorsResponseFilter --> CorsPolicy
+CorsRequestFilter --> CorsPolicy
+
+ChromeExtension ..> TranslatorResource : POST /api/translator/translate
+PhpDarijaClient ..> TranslatorResource
+PythonDarijaClient ..> TranslatorResource
+ReactNativeApi ..> TranslatorResource
+
+@enduml

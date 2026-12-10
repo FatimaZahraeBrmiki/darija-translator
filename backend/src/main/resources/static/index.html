@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darija Translator · REST API demo</title>
+  <style>
+    :root {
+      --bg: #0e1220;
+      --panel: #161b2e;
+      --panel-2: #1d243c;
+      --text: #eef1ff;
+      --muted: #9aa4c7;
+      --accent: #7c6cff;
+      --accent-2: #22c3a6;
+      --danger: #ff6b7a;
+      --border: rgba(255,255,255,.1);
+      --shadow: 0 24px 80px rgba(0,0,0,.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(800px 480px at 10% -10%, rgba(124,108,255,.3), transparent 65%),
+        radial-gradient(700px 420px at 110% 10%, rgba(34,195,166,.18), transparent 60%),
+        var(--bg);
+      padding: 32px 18px 48px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 26px; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #4a3fd1);
+      box-shadow: 0 10px 30px rgba(124,108,255,.35);
+    }
+    h1 { font-size: 24px; margin: 0; letter-spacing: -.02em; }
+    .sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .pill { font-size: 12px; color: var(--accent-2); border: 1px solid rgba(34,195,166,.35); background: rgba(34,195,166,.08); padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)), var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 15px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; background: rgba(0,0,0,.22);
+      color: var(--text); padding: 12px 13px; font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: rgba(124,108,255,.75); box-shadow: 0 0 0 3px rgba(124,108,255,.16); }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    .row { display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 11px; padding: 11px 16px; font: inherit; font-weight: 600; cursor: pointer;
+      color: white; background: linear-gradient(135deg, var(--accent), #5e4ee8); transition: transform .12s, opacity .15s;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .55; cursor: wait; transform: none; }
+    button.secondary { background: rgba(255,255,255,.08); border: 1px solid var(--border); }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .badge { border: 1px solid var(--border); background: rgba(255,255,255,.05); border-radius: 999px; padding: 4px 9px; }
+    .badge.good { color: var(--accent-2); border-color: rgba(34,195,166,.3); }
+    .badge.bad { color: #ff9a9a; border-color: rgba(255,120,120,.45); background: rgba(255,90,90,.12); }
+    .diag { font-size: 11px; color: var(--muted, #8a93b2); direction: ltr; text-align: left; margin-top: 6px; word-break: break-word; }
+    .result {
+      margin-top: 16px; min-height: 170px; border: 1px dashed rgba(255,255,255,.16); border-radius: 16px;
+      padding: 18px; background: rgba(0,0,0,.16); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .translation { direction: rtl; text-align: right; font-size: 26px; line-height: 1.8; white-space: pre-wrap; font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif; }
+    .placeholder { color: var(--muted); font-size: 14px; direction: ltr; text-align: left; }
+    .notice { font-size: 12px; color: #ffd28a; line-height: 1.5; direction: ltr; text-align: left; }
+    .error { color: var(--danger); font-size: 13px; white-space: pre-wrap; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; margin-right: 6px; }
+    .status-dot.up { background: var(--accent-2); box-shadow: 0 0 0 4px rgba(34,195,166,.12); }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    code { background: rgba(255,255,255,.07); border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .example { font-size: 12px; border: 1px solid var(--border); background: rgba(255,255,255,.04); color: var(--muted); padding: 7px 10px; border-radius: 999px; cursor: pointer; }
+    .example:hover { color: var(--text); border-color: rgba(124,108,255,.5); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">د</div>
+      <div>
+        <h1>Darija Translator</h1>
+        <p class="sub">LLM-powered REST API · built-in browser demo</p>
+      </div>
+    </div>
+    <div class="pill"><span id="healthDot" class="status-dot"></span><span id="healthText">checking API…</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Translate to Moroccan Darija</h2>
+      <label for="text">Text to translate</label>
+      <textarea id="text" placeholder="Select an example below or type something…">Good morning! How are you?</textarea>
+      <div class="examples">
+        <span class="example">Good morning! How are you?</span>
+        <span class="example">I want to buy a ticket to Marrakech.</span>
+        <span class="example">Where is the train station?</span>
+        <span class="example">Thank you very much, my friend.</span>
+        <span class="example">I love Morocco.</span>
+      </div>
+      <div class="row" style="margin-top: 12px">
+        <div>
+          <label for="language">Source language</label>
+          <select id="language">
+            <option value="auto">Auto-detect</option>
+            <option value="English">English</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+            <option value="Arabic">Arabic</option>
+            <option value="German">German</option>
+          </select>
+        </div>
+        <div>
+          <label for="chars">Characters</label>
+          <input id="chars" value="0" readonly>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="translateBtn">Translate to Darija</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+        <button id="pasteBtn" class="ghost">Paste</button>
+      </div>
+      <div id="error" class="error" style="margin-top: 12px"></div>
+
+      <div class="result">
+        <div id="translation" class="placeholder" dir="auto">Your Darija translation will appear here.</div>
+        <div id="meta" class="meta"></div>
+        <div id="notice" class="notice"></div>
+        <div id="diag" class="diag"></div>
+        <div class="actions" style="margin-top: 0">
+          <button id="copyBtn" class="secondary" disabled>Copy</button>
+          <button id="speakBtn" class="secondary" disabled>Read aloud</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>API connection</h2>
+      <div class="row-3">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" value="darija" autocomplete="username">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" value="darija123" autocomplete="current-password">
+        </div>
+      </div>
+      <div style="margin-top: 12px">
+        <label for="endpoint">Endpoint</label>
+        <input id="endpoint" value="/api/translator/translate">
+      </div>
+      <div class="actions">
+        <button id="healthBtn" class="secondary">Check /health</button>
+      </div>
+      <div id="healthDetails" class="hint" style="margin-top: 12px"></div>
+      <h2 style="margin-top: 24px">cURL</h2>
+      <div class="hint">
+        <code>curl -u darija:darija123 -H "Content-Type: application/json" -d '{"text":"Hello"}' http://localhost:8080/api/translator/translate</code>
+      </div>
+      <h2 style="margin-top: 24px">Demo account</h2>
+      <div class="hint">The default credentials are <code>darija</code> / <code>darija123</code>. Change them with the <code>DARIJA_USERS</code> environment variable before deploying.</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const textEl = $('text');
+  const translationEl = $('translation');
+  const metaEl = $('meta');
+  const noticeEl = $('notice');
+  const diagEl = $('diag');
+  const errorEl = $('error');
+  let currentTranslation = '';
+
+  function updateCount() {
+    $('chars').value = textEl.value.length;
+  }
+  textEl.addEventListener('input', updateCount);
+  updateCount();
+
+  document.querySelectorAll('.example').forEach(el => {
+    el.addEventListener('click', () => {
+      textEl.value = el.textContent;
+      updateCount();
+      textEl.focus();
+    });
+  });
+
+  function basicAuthHeader() {
+    const user = $('username').value;
+    const pass = $('password').value;
+    return 'Basic ' + btoa(unescape(encodeURIComponent(user + ':' + pass)));
+  }
+
+  async function translate() {
+    const text = textEl.value.trim();
+    if (!text) {
+      errorEl.textContent = 'Please enter some text.';
+      return;
+    }
+    errorEl.textContent = '';
+    translationEl.textContent = 'Translating…';
+    translationEl.className = 'placeholder';
+    metaEl.innerHTML = '';
+    noticeEl.textContent = '';
+    diagEl.textContent = '';
+    $('translateBtn').disabled = true;
+    try {
+      const response = await fetch($('endpoint').value, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': basicAuthHeader()
+        },
+        body: JSON.stringify({ text, sourceLanguage: $('language').value })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || ('HTTP ' + response.status));
+      }
+      const translated = data.translated !== false;
+      currentTranslation = translated ? (data.translation || '') : '';
+      translationEl.textContent = translated ? currentTranslation
+        : 'No translation available — the text below is the original input, not Darija.';
+      translationEl.className = translated ? 'translation' : 'placeholder';
+      $('copyBtn').disabled = !currentTranslation;
+      $('speakBtn').disabled = !currentTranslation;
+      metaEl.innerHTML = '';
+      const badges = [
+        data.provider || 'unknown',
+        data.model || '',
+        data.cached ? 'cached' : (data.latencyMs + ' ms'),
+        data.targetLanguageName || 'Darija'
+      ].filter(Boolean);
+      badges.forEach(value => {
+        const span = document.createElement('span');
+        span.className = 'badge' + (translated && !data.fallback ? ' good' : '');
+        span.textContent = value;
+        metaEl.appendChild(span);
+      });
+      if (!translated) {
+        const badge = document.createElement('span');
+        badge.className = 'badge bad';
+        badge.textContent = 'not translated';
+        metaEl.appendChild(badge);
+      }
+      noticeEl.textContent = data.notice || '';
+      diagEl.textContent = data.upstreamError ? ('Provider detail: ' + data.upstreamError) : '';
+    } catch (e) {
+      translationEl.textContent = 'Translation failed.';
+      translationEl.className = 'placeholder';
+      errorEl.textContent = e.message;
+    } finally {
+      $('translateBtn').disabled = false;
+    }
+  }
+
+  $('translateBtn').addEventListener('click', translate);
+  $('clearBtn').addEventListener('click', () => {
+    textEl.value = '';
+    updateCount();
+    translationEl.textContent = 'Your Darija translation will appear here.';
+    translationEl.className = 'placeholder';
+    metaEl.innerHTML = '';
+    noticeEl.textContent = '';
+    diagEl.textContent = '';
+    errorEl.textContent = '';
+    currentTranslation = '';
+    $('copyBtn').disabled = true;
+    $('speakBtn').disabled = true;
+    textEl.focus();
+  });
+  $('pasteBtn').addEventListener('click', async () => {
+    try {
+      textEl.value = await navigator.clipboard.readText();
+      updateCount();
+      textEl.focus();
+    } catch (e) {
+      errorEl.textContent = 'Clipboard access was denied by the browser.';
+    }
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(currentTranslation);
+      $('copyBtn').textContent = 'Copied!';
+      setTimeout(() => { $('copyBtn').textContent = 'Copy'; }, 1400);
+    } catch (e) {
+      errorEl.textContent = 'Unable to copy to the clipboard.';
+    }
+  });
+  $('speakBtn').addEventListener('click', () => {
+    if (!currentTranslation) return;
+    if (!('speechSynthesis' in window)) {
+      errorEl.textContent = 'Speech synthesis is not available in this browser.';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(currentTranslation);
+    const voices = window.speechSynthesis.getVoices();
+    const arabic = voices.find(v => /^ar([-_]|$)/i.test(v.lang));
+    if (arabic) utterance.voice = arabic;
+    utterance.lang = 'ar-MA';
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+  });
+
+  async function checkHealth() {
+    $('healthDetails').textContent = 'Checking…';
+    try {
+      const response = await fetch('/health', { headers: { 'Accept': 'application/json' } });
+      const data = await response.json();
+      $('healthDot').classList.add('up');
+      $('healthText').textContent = 'API online';
+      $('healthDetails').textContent = 'Provider: ' + data.translation.provider + ' / ' + data.translation.model
+        + ' · auth: ' + data.authentication + ' · cache: ' + data.cacheEntries + ' entries';
+      return true;
+    } catch (e) {
+      $('healthDot').classList.remove('up');
+      $('healthText').textContent = 'API offline';
+      $('healthDetails').textContent = 'Unable to reach /health.';
+      return false;
+    }
+  }
+  $('healthBtn').addEventListener('click', checkHealth);
+  checkHealth();
+</script>
+</body>
+</html>

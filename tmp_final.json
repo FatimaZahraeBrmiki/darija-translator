@@ -1,0 +1,38 @@
+[
+ {
+  "en": "They were playing football in the street.",
+  "ar": "كانو كيلعبو الكورة فالزنقة.",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "translated": true,
+  "fallback": false,
+  "ms": 11211
+ },
+ {
+  "en": "Where is the train station?",
+  "ar": "فين كاين محطة القطار؟",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "translated": true,
+  "fallback": false,
+  "ms": 3666
+ },
+ {
+  "en": "I would like to buy a ticket to Marrakech.",
+  "ar": "بغيت نشري تذكرة لمراكش.",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "translated": true,
+  "fallback": false,
+  "ms": 9226
+ },
+ {
+  "en": "Can I have a glass of water, please?",
+  "ar": "واش ممكن شي كاس ديال الماء عافاك؟",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "translated": true,
+  "fallback": false,
+  "ms": 6277
+ }
+]

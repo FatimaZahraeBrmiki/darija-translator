@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Darija Translator",
+    "slug": "darija-translator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0e1220",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ma.darija.translator"
+    },
+    "android": {
+      "package": "ma.darija.translator"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

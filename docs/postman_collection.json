@@ -1,0 +1,241 @@
+{
+  "info": {
+    "_postman_id": "6b6f8e6e-3a0e-4d1c-9a5e-3f7e9d2b4c11",
+    "name": "Darija Translator Service",
+    "description": "LLM-powered REST API translating text to Moroccan Darija. The translation and info calls use HTTP Basic auth; /health and the CORS preflight are public.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "username", "value": "darija", "type": "string" },
+    { "key": "password", "value": "darija123", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health (public)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Public liveness and provider status."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Service is UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translate (English)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Good morning! How are you?\",\n  \"sourceLanguage\": \"English\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/translate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "translate"]
+        },
+        "description": "Translate an English greeting. Requires HTTP Basic credentials."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Translation is present', () => pm.expect(body.translation).to.be.a('string').and.not.empty);",
+              "pm.test('Target is Darija', () => pm.expect(body.targetLanguage).to.eql('ary'));",
+              "pm.test('Rate limit headers are present', () => pm.expect(pm.response.headers.has('X-RateLimit-Limit')).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translate (French, auto-detect)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Je voudrais acheter un billet pour Marrakech.\",\n  \"sourceLanguage\": \"auto\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/translate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "translate"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Provider is reported', () => pm.expect(pm.response.json().provider).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service info (secured)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/info",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "info"]
+        },
+        "description": "Returns the authenticated principal and provider configuration."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Authenticated principal is exposed', () => pm.expect(pm.response.json().authenticatedAs).to.eql('darija'));",
+              "pm.test('Prompt version is exposed', () => pm.expect(pm.response.json().promptVersion).to.eql('darija-prompt-v3'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing credentials (401)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"Hello\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/translate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "translate"]
+        },
+        "description": "Demonstrates the JASPIC HTTP Basic challenge."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+              "pm.test('WWW-Authenticate challenge is present', () => pm.expect(pm.response.headers.get('WWW-Authenticate')).to.include('Basic'));",
+              "pm.test('JSON error model', () => pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation error (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"   \"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/translate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "translate"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Error code is EMPTY_TEXT', () => pm.expect(pm.response.json().code).to.eql('EMPTY_TEXT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "CORS preflight (public)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "OPTIONS",
+        "header": [
+          { "key": "Origin", "value": "chrome-extension://abcdefghijklmnop" },
+          { "key": "Access-Control-Request-Method", "value": "POST" },
+          { "key": "Access-Control-Request-Headers", "value": "authorization,content-type" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/translator/translate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "translator", "translate"]
+        },
+        "description": "Browsers send this before a cross-origin Basic-auth POST. It must not require credentials."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 204', () => pm.response.to.have.status(204));",
+              "pm.test('CORS origin is allowed', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
