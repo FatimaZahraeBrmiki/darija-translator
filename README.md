@@ -91,9 +91,6 @@ More detail: [docs/architecture.md](docs/architecture.md) · [Class diagram](doc
 │   ├── api.md
 │   ├── openapi.yaml             OpenAPI 3.0 contract
 │   ├── postman_collection.json
-│   ├── evaluation.md            Metric definitions + human review rubric
-│   ├── demo-script.md           5-minute demo storyboard
-│   ├── blog-post.md             Optional blog article
 │   └── uml/                     PlantUML sources + rendered SVG
 ├── scripts/
 │   ├── smoke-test.sh
